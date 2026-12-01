@@ -9,7 +9,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useNavigate } from "react-router-dom";
-import BroshurePDF from "/Global Planet Brochure (1).pdf";
+import BroshurePDF from "/GlobalPlanet-Company-Profile.pdf";
 
 // Swiper styles
 import "swiper/css";

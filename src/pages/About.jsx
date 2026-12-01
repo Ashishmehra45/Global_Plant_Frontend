@@ -11,7 +11,6 @@ import {
   Leaf,
   ChevronRight,
   CheckCircle2,
-  Briefcase,
   UserCircle2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -82,32 +81,27 @@ const About = () => {
   const leadershipTeam = [
     {
       name: "Ravi K. Tiwari",
-      role: "Co-founder & Strategic Advisor, Trade & Investment",
+      role: "Co-Founder & Strategic Advisor, Trade & Investment",
       bio: "Ravi K. Tiwari advises Global Planet on international market entry and trade strategy. He brings over 15 years of experience advising governments and companies on international trade and investment, including roles with ProMéxico India and the Government of Ontario, Canada. He is currently CEO of the México-India Business Council and IM Global.",
-      img: "/leadership/ravi_sir_img-Picsart-AiImageEnhancer.png",
-      isComplete: true,
+      img: "/leadership/ravi-tiwari.png",
     },
     {
       name: "Krishan Pratap Singh Rajput",
       role: "Co-Founder & Director, Logistics",
-      bio: "Krishan Pratap Singh Rajput co-founded Global Planet Products Export Pvt Ltd, Indore, and with 17 years of experience in logistics operations. He oversees end-to-end export execution, building a compliance-first spice and agri-commodity trading house engineered for consistent, international-grade supply. He is the CEO of Swastika Logitech Pvt Ltd.",
-      img: "/leadership/krishan.jpg",
-      isComplete: true,
+      bio: "Krishan Pratap Singh Rajput co-founded Global Planet Products Export Pvt. Ltd., Indore, bringing 17 years of experience in logistics operations. He oversees end-to-end export execution, building a compliance-first spice and agri-commodity trading house engineered for consistent, international-grade supply. He is the CEO of Swastika Logitech Pvt. Ltd.",
+      img: "/leadership/krishan-rajput.jpg",
     },
-
     {
       name: "Nilesh Agrawal",
       role: "Co-Founder & Director, Sourcing & Procurement",
-      bio: "Nilesh Agrawal co-founded Global Planet and directs sourcing and procurement, bringing three decades of spice trading expertise through his role as Partner at Vishnu Traders, established 1996, alongside hospitality-sector leadership through Swastik Retreat Private Limited. ",
-      img:  "/leadership/neelesh-Picsart-AiImageEnhancer.jpg",
-      isComplete: false,
+      bio: "Nilesh Agrawal co-founded Global Planet and directs sourcing and procurement, bringing three decades of spice trading expertise through his role as Partner at Vishnu Traders, established in 1996, alongside hospitality-sector leadership through Swastik Retreat Private Limited.",
+      img: "/leadership/nilesh-agrawal.jpg",
     },
     {
       name: "Harsh Agrawal",
       role: "Co-Founder & Director, International Marketing",
-      bio: "Harsh Agrawal an IIM certified project management professional co-founded Global Planet and directs international marketing, drawing on cross-sector commercial depth — from government infrastructure development to real estate advisory — anchored by his role as Executive Marketing Director at Vishnu Traders, a leading spice trading house since 1996. ",
-      img: "/leadership/harsh_Agrawal-.jpg",
-      isComplete: false,
+      bio: "Harsh Agrawal, an IIM-certified project management professional (MBA, NMIMS Mumbai), co-founded Global Planet and directs international marketing. He draws on cross-sector commercial depth — from government infrastructure development to real estate advisory — anchored by his role as Executive Marketing Director at Vishnu Traders, a leading spice trading house since 1996.",
+      img: "/leadership/harsh-agrawal.jpg",
     },
   ];
 
@@ -117,7 +111,7 @@ const About = () => {
       className="w-full bg-[#f8fafc] font-sans selection:bg-green-500 selection:text-white overflow-hidden"
     >
       {/* 1. Cinematic Hero Section */}
-      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden  rounded-b-[3rem] mx-2 sm:mx-4 mt-4 shadow-2xl z-10">
+      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden rounded-b-[3rem] mx-2 sm:mx-4 mt-4 shadow-2xl z-10 bg-gray-950">
         <motion.div
           className="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-overlay"
           style={{
@@ -138,7 +132,6 @@ const About = () => {
             transition={{ type: "spring", bounce: 0.5, duration: 1.2 }}
             className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md px-6 py-2 rounded-full text-white mb-8 border border-white/20 shadow-lg"
           >
-           
             <span className="text-xs font-bold tracking-[0.2em] uppercase">
               About Our Company
             </span>
@@ -230,14 +223,12 @@ const About = () => {
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
-            {/* Mission Card (Mint Green Theme like 'Integrity') */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="bg-[#effaf5] p-10 lg:p-14 rounded-[2.5rem] hover:shadow-lg transition-all duration-500 hover:-translate-y-2 group"
             >
-              {/* White Icon Box */}
               <div className="bg-white w-16 h-16 rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:scale-110 transition-transform duration-500">
                 <Target className="text-[#059669] w-8 h-8" />
               </div>
@@ -252,7 +243,6 @@ const About = () => {
               </p>
             </motion.div>
 
-            {/* Vision Card (Soft Peach/Orange Theme like 'Reliability') */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -260,7 +250,6 @@ const About = () => {
               transition={{ delay: 0.2 }}
               className="bg-[#fff8ee] p-10 lg:p-14 rounded-[2.5rem] hover:shadow-lg transition-all duration-500 hover:-translate-y-2 group"
             >
-              {/* White Icon Box */}
               <div className="bg-white w-16 h-16 rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:scale-110 transition-transform duration-500">
                 <Eye className="text-[#ea580c] w-8 h-8" />
               </div>
@@ -360,30 +349,25 @@ const About = () => {
               <motion.div
                 key={idx}
                 variants={fadeInUp}
-                className={`relative group bg-white rounded-[2.5rem] p-8 md:px-12 md:py-10 border border-gray-100 shadow-md hover:shadow-2xl transition-all duration-500 flex flex-col h-full ${
-                  !member.isComplete
-                    ? "bg-gray-50/80 border-dashed border-gray-200"
-                    : ""
-                }`}
+                className="relative group bg-white rounded-[2.5rem] p-8 md:px-12 md:py-10 border border-gray-100 shadow-md hover:shadow-2xl transition-all duration-500 flex flex-col h-full"
               >
-                {/* 3D Float Effect on Hover */}
                 <motion.div
                   className="flex-grow flex flex-col items-center text-center h-full"
                   whileHover={{ y: -5 }}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 >
-                  {/* Profile Image (Icon removed as requested) */}
+                  {/* Uniform Portrait Container */}
                   <div className="relative mb-6">
                     {member.img ? (
-                      <div className="w-40 h-40 md:w-44 md:h-44 rounded-full overflow-hidden border-[6px] border-green-50 shadow-md group-hover:border-green-100 transition-colors">
+                      <div className="w-40 h-40 md:w-44 md:h-44 rounded-full overflow-hidden bg-gray-100 ring-4 ring-green-50 shadow-md group-hover:ring-green-200 transition-all duration-300">
                         <img
                           src={member.img}
                           alt={member.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          className="w-full h-full object-cover object-top saturate-[0.95] contrast-[1.03] group-hover:scale-105 group-hover:saturate-100 transition-all duration-700"
                         />
                       </div>
                     ) : (
-                      <div className="w-40 h-40 md:w-44 md:h-44 rounded-full bg-gray-100 flex items-center justify-center border-[6px] border-gray-50 shadow-md">
+                      <div className="w-40 h-40 md:w-44 md:h-44 rounded-full bg-gray-100 flex items-center justify-center ring-4 ring-green-50 shadow-md">
                         <UserCircle2 className="w-20 h-20 text-gray-300" />
                       </div>
                     )}
@@ -394,22 +378,14 @@ const About = () => {
                     <h3 className="text-[1.75rem] font-black text-black font-heading tracking-tight mb-2 group-hover:text-green-800 transition-colors">
                       {member.name}
                     </h3>
-                    <p className="text-green-500 font-bold  text-[11px] sm:text-xs tracking-wider uppercase">
+                    <p className="text-green-600 font-bold text-[11px] sm:text-xs tracking-wider uppercase">
                       {member.role}
                     </p>
                   </div>
 
-                  {/* Bio Section with Divider */}
-                  <div
-                    className={`pt-3 border-t w-full flex-grow flex text-justify flex-col ${
-                      member.isComplete ? "border-gray-200" : "border-gray-200 "
-                    }`}
-                  >
-                    <p
-                      className={`text-sm md:text-[15px] leading-relaxed ${
-                        member.isComplete ? "text-gray-600 font-medium" : "text-gray-600 "
-                      }`}
-                    >
+                  {/* Bio Section */}
+                  <div className="pt-4 border-t border-gray-100 w-full flex-grow flex text-justify flex-col">
+                    <p className="text-sm md:text-[15px] leading-relaxed text-gray-600 font-medium">
                       {member.bio}
                     </p>
                   </div>
@@ -421,17 +397,16 @@ const About = () => {
       </section>
 
       {/* 6. Sustainability Briefing */}
-      <section className="py-24 bg-[#f6f6f6] relative overflow-hidden rounded-t-[3rem] mx-2 sm:mx-4 ">
-        {/* Dark theme for sustainability to make it pop at the end */}?
+      <section className="py-24 bg-[#f6f6f6] relative overflow-hidden rounded-t-[3rem] mx-2 sm:mx-4">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, scale: 0.5 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ type: "spring" }}
-            className="bg-white/10 backdrop-blur-md w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl border border-white/20"
+            className="bg-white w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl border border-gray-100"
           >
-            <Leaf className="text-green-400 w-12 h-12" />
+            <Leaf className="text-green-500 w-12 h-12" />
           </motion.div>
 
           <motion.h2
@@ -449,7 +424,7 @@ const About = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="text-xl text-black leading-relaxed max-w-3xl mx-auto mb-10 font-light"
+            className="text-xl text-gray-700 leading-relaxed max-w-3xl mx-auto mb-10 font-light"
           >
             Responsible sourcing and long-term relationships with the farmers
             and processors we work with sit at the centre of how we operate.
