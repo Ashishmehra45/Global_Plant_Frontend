@@ -1,10 +1,12 @@
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import WhatsAppButton from './components/WhatsAppButton';
 import Home from './pages/Home';
 import About from './pages/About';
 import Products from './pages/Products';
 import Sustainability from './pages/Sustainability';
+import HowWeExport from './pages/HowWeExport';
 import Blog from './pages/Blog';
 import AdminDashboard from './pages/AdminDashboard';
 import Contact from './pages/Contact';
@@ -23,6 +25,7 @@ const PublicLayout = () => {
         <Outlet />
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 };
@@ -34,13 +37,14 @@ function App() {
       <Routes>
         {/* 2. Admin Route (WITHOUT Navbar and Footer) */}
         <Route path="/admin" element={<AdminDashboard />} />
-        
+
         {/* 3. Public Routes (WITH Navbar and Footer) */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/products" element={<Products />} />
           <Route path="/sustainability" element={<Sustainability />} />
+          <Route path="/how-we-export" element={<HowWeExport />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/certifications" element={<Certifications />} />
@@ -51,5 +55,5 @@ function App() {
     </Router>
   );
 }
-   
+
 export default App;
