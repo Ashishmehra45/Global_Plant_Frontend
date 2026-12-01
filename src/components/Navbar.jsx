@@ -23,7 +23,7 @@ const Navbar = () => {
     { name: "Home", path: "/" },
     { name: "About", path: "/about" },
     { name: "Products", path: "/products" },
-    // { name: "Blog", path: "/blog" },
+    { name: "Blog", path: "/blog" },
     { name: "Sustainability", path: "/sustainability" },
     { name: "Certifications", path: "/certifications" },
     // { name: 'Global Presence', path: '/global-presence' },
