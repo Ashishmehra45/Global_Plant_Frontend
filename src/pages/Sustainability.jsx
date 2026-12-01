@@ -198,7 +198,7 @@ const Sustainability = () => {
               variants={fadeInUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
               className="text-lg text-gray-600 font-medium"
             >
-              A recurring content section to build search visibility and buyer trust.
+              {/* A recurring content section to build search visibility and buyer trust. */}
             </motion.p>
           </div>
 

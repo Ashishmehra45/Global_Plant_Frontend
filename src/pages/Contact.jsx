@@ -7,47 +7,43 @@ import {
   Send,
   Globe,
   MessageSquare,
-  Building2,
-  Map,
-  Loader2, // <-- Loader2 yahan add kiya hai
+  Anchor,
+  Loader2,
 } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast"; // <-- Toast import karna zaroori hai
+import toast, { Toaster } from "react-hot-toast";
 import api from "../api/api";
 
-const Contact = () => {
-  // 👇 YAHAN ISSUBMITTING ADD KIYA HAI 👇
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const initialFormState = {
+  name: "",
+  email: "",
+  phone: "",
+  company: "",
+  country: "",
+  product: "Spices",
+  grade: "",
+  quantity: "",
+  destinationPort: "",
+  incoterm: "FOB",
+  sampleNeeded: "No",
+  message: "",
+};
 
-  const [formData, setFormData] = useState({
-    name: "",
-    company: "",
-    country: "",
-    product: "Spices",
-    quantity: "",
-    message: "",
-  });
+const Contact = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState(initialFormState);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    const loadingToast = toast.loading("Sending your message...");
+    const loadingToast = toast.loading("Sending your enquiry...");
 
     try {
-      // Backend api ko hit karo
       await api.post("/products/contact/submit", formData);
 
       toast.dismiss(loadingToast);
-      toast.success("Thank you! Your query has been submitted successfully.");
+      toast.success("Thank you! Your enquiry has been submitted successfully.");
 
-      // Form reset
-      setFormData({
-        name: "",
-        company: "",
-        country: "",
-        product: "Spices",
-        quantity: "",
-        message: "",
-      });
+      setFormData(initialFormState);
     } catch (error) {
       console.error("Form Submit Error:", error);
       toast.dismiss(loadingToast);
@@ -57,7 +53,6 @@ const Contact = () => {
     }
   };
 
-  // Animation Variants
   const fadeInUp = {
     hidden: { opacity: 0, y: 40 },
     visible: {
@@ -74,16 +69,13 @@ const Contact = () => {
 
   return (
     <div className="w-full bg-[#f8fafc] min-h-screen pb-32 font-sans selection:bg-green-500 selection:text-white relative overflow-hidden">
-      {/* Background Ambient Orbs */}
       <Toaster position="top-right" reverseOrder={false} />
       <div className="absolute top-0 left-0 w-full h-[60vh] bg-gradient-to-b from-green-50/50 to-transparent pointer-events-none"></div>
       <div className="absolute top-40 right-[-10%] w-[500px] h-[500px] bg-teal-200/20 rounded-full blur-[120px] pointer-events-none"></div>
 
       {/* 1. Immersive Hero Banner */}
-      <section className="relative min-h-[50vh] py-24 flex items-center justify-center overflow-hidden rounded-b-[3rem] mx-2 sm:mx-4 mt-4 ">
+      <section className="relative min-h-[50vh] py-24 flex items-center justify-center overflow-hidden rounded-b-[3rem] mx-2 sm:mx-4 mt-4">
         <div className="relative z-20 text-center px-4 max-w-4xl mx-auto flex flex-col items-center">
-         
-
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -133,16 +125,17 @@ const Contact = () => {
                 Registered Office Address
               </h3>
               <p className="text-gray-500 font-medium leading-relaxed">
-                10/18, Yeshwant Niwas Road, Near Ankur Hospital, Indore, Madhya Pradesh, 452003
+                10/18, Yeshwant Niwas Road, Near Ankur Hospital, Indore, Madhya
+                Pradesh, 452003
               </p>
             </motion.div>
 
             {/* Email & Phone Card */}
             <motion.div
               variants={fadeInUp}
-              className="bg-white rounded-[2rem] p-6 shadow-lg border border-gray-100 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              className="bg-white rounded-[2rem] p-6 shadow-lg border border-gray-100 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 space-y-6"
             >
-              <div className="flex gap-6 mb-2 ">
+              <div className="flex gap-6">
                 <div className="w-14 h-14 bg-teal-50 rounded-xl flex items-center justify-center group-hover:bg-teal-500 transition-colors shrink-0">
                   <Mail
                     className="text-teal-600 group-hover:text-white transition-colors"
@@ -154,15 +147,15 @@ const Contact = () => {
                     Email Us
                   </h3>
                   <a
-                    href="mailto:[Insert company email]"
+                    href="mailto:exports@globalplanet.in"
                     className="text-gray-500 font-medium hover:text-teal-600 transition-colors break-all"
                   >
-                    info@globalPlanet.com
+                    exports@globalplanet.in
                   </a>
                 </div>
               </div>
 
-              <div className="flex gap-6 mb-6">
+              <div className="flex gap-6">
                 <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center group-hover:bg-emerald-500 transition-colors shrink-0">
                   <Phone
                     className="text-emerald-600 group-hover:text-white transition-colors"
@@ -171,10 +164,10 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-gray-900 mb-1">
-                    Call Us
+                    Call / WhatsApp
                   </h3>
                   <a
-                    href="tel:[Insert company phone number]"
+                    href="tel:+917987360432"
                     className="text-gray-500 font-medium hover:text-emerald-600 transition-colors"
                   >
                     +91 7987360432
@@ -218,11 +211,11 @@ const Contact = () => {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
-                {/* Row 1: Name & Company */}
+                {/* Row 1: Name & Email */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-gray-700 ml-1">
-                      Full Name
+                      Full Name *
                     </label>
                     <input
                       type="text"
@@ -238,7 +231,42 @@ const Contact = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-gray-700 ml-1">
-                      Company Name
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="buyer@company.com"
+                      value={formData.email}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
+                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 2: Phone/WhatsApp & Company */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-gray-700 ml-1">
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="e.g. +971 50 123 4567"
+                      value={formData.phone}
+                      onChange={(e) =>
+                        setFormData({ ...formData, phone: e.target.value })
+                      }
+                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-gray-700 ml-1">
+                      Company Name *
                     </label>
                     <input
                       type="text"
@@ -253,11 +281,11 @@ const Contact = () => {
                   </div>
                 </div>
 
-                {/* Row 2: Country & Quantity */}
+                {/* Row 3: Country & Destination Port */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-gray-700 ml-1">
-                      Country
+                      Country *
                     </label>
                     <div className="relative">
                       <Globe
@@ -279,12 +307,79 @@ const Contact = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-gray-700 ml-1">
-                      Indicative Order Quantity
+                      Destination Port
+                    </label>
+                    <div className="relative">
+                      <Anchor
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                        size={18}
+                      />
+                      <input
+                        type="text"
+                        placeholder="e.g. Jebel Ali / Rotterdam"
+                        value={formData.destinationPort}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            destinationPort: e.target.value,
+                          })
+                        }
+                        className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl pl-11 pr-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 4: Product & Grade */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-gray-700 ml-1">
+                      Product(s) of Interest *
+                    </label>
+                    <select
+                      value={formData.product}
+                      onChange={(e) =>
+                        setFormData({ ...formData, product: e.target.value })
+                      }
+                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50 cursor-pointer"
+                    >
+                      <option value="Spices">Spices</option>
+                      <option value="Rice">Rice</option>
+                      <option value="Soy Products">Soy Products</option>
+                      <option value="Oilseeds">Oilseeds</option>
+                      <option value="Pulses / Chickpeas">
+                        Pulses / Chickpeas
+                      </option>
+                      <option value="Other Products">Other Products</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-gray-700 ml-1">
+                      Grade / Purity
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 99% Machine Clean / Sortex"
+                      value={formData.grade}
+                      onChange={(e) =>
+                        setFormData({ ...formData, grade: e.target.value })
+                      }
+                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 5: Quantity, Incoterm & Sample Needed */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-gray-700 ml-1">
+                      Order Quantity *
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. 100 Metric Tons"
+                      placeholder="e.g. 20 MT / 1x20ft"
                       value={formData.quantity}
                       onChange={(e) =>
                         setFormData({ ...formData, quantity: e.target.value })
@@ -292,37 +387,55 @@ const Contact = () => {
                       className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50"
                     />
                   </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-gray-700 ml-1">
+                      Incoterm
+                    </label>
+                    <select
+                      value={formData.incoterm}
+                      onChange={(e) =>
+                        setFormData({ ...formData, incoterm: e.target.value })
+                      }
+                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50 cursor-pointer"
+                    >
+                      <option value="FOB">FOB</option>
+                      <option value="CIF">CIF</option>
+                      <option value="CFR">CFR</option>
+                      <option value="EXW">EXW</option>
+                      <option value="Not Decided">Not Decided</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-gray-700 ml-1">
+                      Sample Needed?
+                    </label>
+                    <select
+                      value={formData.sampleNeeded}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          sampleNeeded: e.target.value,
+                        })
+                      }
+                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50 cursor-pointer"
+                    >
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                  </div>
                 </div>
 
-                {/* Row 3: Product Interest Dropdown */}
+                {/* Row 6: Message Textarea */}
                 <div className="space-y-2">
                   <label className="text-sm font-bold text-gray-700 ml-1">
-                    Product(s) of Interest
-                  </label>
-                  <select
-                    value={formData.product}
-                    onChange={(e) =>
-                      setFormData({ ...formData, product: e.target.value })
-                    }
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 font-medium rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all shadow-inner hover:bg-gray-100/50 cursor-pointer appearance-none"
-                  >
-                    <option value="Spices">Spices</option>
-                    <option value="Rice">Rice</option>
-                    <option value="Soy Products">Soy Products</option>
-                    <option value="Oilseeds">Oilseeds</option>
-                    <option value="Other Products">Other Products</option>
-                  </select>
-                </div>
-
-                {/* Row 4: Message Textarea */}
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-gray-700 ml-1">
-                    Message
+                    Message *
                   </label>
                   <textarea
                     required
                     rows="4"
-                    placeholder="Provide additional details about your sourcing requirements..."
+                    placeholder="Provide additional details about your sourcing, packaging, or shipment requirements..."
                     value={formData.message}
                     onChange={(e) =>
                       setFormData({ ...formData, message: e.target.value })

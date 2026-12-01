@@ -44,12 +44,12 @@ const Footer = () => {
             <p className="text-gray-400 mb-6 leading-relaxed">
               Sourcing India's agricultural excellence. Delivering with trust and global standards.
             </p>
-            {/* Safe Social Links without buggy icons */}
+            {/* Safe Social Links without buggy icons
             <div className="flex space-x-5 font-bold text-sm">
               <a href="#" className="hover:text-agro-accent transition-colors">FACEBOOK</a>
               <a href="#" className="hover:text-agro-accent transition-colors">TWITTER</a>
               <a href="#" className="hover:text-agro-accent transition-colors">LINKEDIN</a>
-            </div>
+            </div> */}
           </div>
 
           {/* Quick Links */}
@@ -97,7 +97,7 @@ const Footer = () => {
 
         {/* Copyright Bar */}
         <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
-          <p>&copy; {new Date().getFullYear()} AgroExport. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Global Planet Products Export Pvt. Ltd. All rights reserved.</p>
           <div className="flex gap-6 mt-4 md:mt-0">
             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-white transition-colors">Terms of Service</a>

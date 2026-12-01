@@ -9,6 +9,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useNavigate } from "react-router-dom";
+import BroshurePDF from "/Global Planet Brochure (1).pdf";
 
 // Swiper styles
 import "swiper/css";
@@ -225,7 +226,7 @@ const Home = () => {
               />
             </Link>
             <Link
-              to="/products"
+              to={BroshurePDF}
               className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-4 rounded-full font-bold hover:bg-white hover:text-gray-900 transition-all flex items-center justify-center hover:-translate-y-1 w-full sm:w-auto text-lg"
             >
               Download Product Catalogue

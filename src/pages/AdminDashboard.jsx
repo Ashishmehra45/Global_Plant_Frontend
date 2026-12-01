@@ -8,7 +8,6 @@ import {
   LogOut,
   Search,
   MoreVertical,
-  Eye,
   Loader2,
   Image as ImageIcon,
   Lock,
@@ -16,8 +15,9 @@ import {
   Mail,
   Phone,
   TrendingUp,
-  Users, // <-- Naya icon "Contact Responses" ke liye add kiya
-  Globe, // <-- Naya icon country ke liye
+  Users,
+  Globe,
+  Anchor,
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import api from "../api/api";
@@ -34,7 +34,7 @@ const AdminDashboard = () => {
   // --- DATA STATES ---
   const [products, setProducts] = useState([]);
   const [queries, setQueries] = useState([]);
-  const [contacts, setContacts] = useState([]); // <-- Naya state Contacts ke liye
+  const [contacts, setContacts] = useState([]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,7 +52,7 @@ const AdminDashboard = () => {
     if (isAuthenticated) {
       fetchProducts();
       fetchQueries();
-      fetchContacts(); // <-- Nayi API call trigger hogi
+      fetchContacts();
     }
   }, [isAuthenticated]);
 
@@ -80,13 +80,10 @@ const AdminDashboard = () => {
     }
   };
 
-  // --- NAYI API CALL CONTACT SUBMISSIONS KE LIYE ---
   const fetchContacts = async () => {
     try {
       setIsLoading(true);
-      // Agar base URL mein '/products' prefix hai toh ise change karke '/products/contact/submissions' kar lena
       const response = await api.get("/products/contact/submissions");
-      // Handle response.data.data agar backend waise bhej raha hai
       setContacts(response.data.data || response.data);
     } catch (error) {
       console.error("Error fetching contacts:", error);
@@ -207,7 +204,11 @@ const AdminDashboard = () => {
                   setPasswordInput(e.target.value);
                   setLoginError("");
                 }}
-                className={`w-full bg-gray-50 border ${loginError ? "border-red-400 focus:ring-red-500/50" : "border-gray-200 focus:ring-green-500/50"} text-gray-900 font-bold rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 transition-all text-center tracking-[0.2em] placeholder:tracking-normal placeholder:font-medium`}
+                className={`w-full bg-gray-50 border ${
+                  loginError
+                    ? "border-red-400 focus:ring-red-500/50"
+                    : "border-gray-200 focus:ring-green-500/50"
+                } text-gray-900 font-bold rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 transition-all text-center tracking-[0.2em] placeholder:tracking-normal placeholder:font-medium`}
                 autoFocus
               />
               {loginError && (
@@ -275,7 +276,6 @@ const AdminDashboard = () => {
             isActive={activeTab === "queries"}
             onClick={() => setActiveTab("queries")}
           />
-          {/* --- NAYA BUTTON --- */}
           <SidebarButton
             icon={Users}
             label="Contact Responses"
@@ -330,9 +330,7 @@ const AdminDashboard = () => {
                 exit="out"
                 transition={{ duration: 0.3 }}
               >
-                {/* Stats Grid - Ab 4 cards hain */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-                  {/* Stat 1 */}
                   <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col hover:shadow-md transition-shadow">
                     <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-4">
                       <Package size={24} />
@@ -347,7 +345,6 @@ const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  {/* Stat 2 */}
                   <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col hover:shadow-md transition-shadow">
                     <div className="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center text-green-600 mb-4">
                       <MessageSquare size={24} />
@@ -362,7 +359,6 @@ const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  {/* Stat 3 - NAYA STAT FOR CONTACTS */}
                   <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col hover:shadow-md transition-shadow">
                     <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-4">
                       <Users size={24} />
@@ -377,7 +373,6 @@ const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  {/* Stat 4 */}
                   <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col hover:shadow-md transition-shadow">
                     <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600 mb-4">
                       <TrendingUp size={24} />
@@ -685,16 +680,28 @@ const AdminDashboard = () => {
                                   year: "numeric",
                                   hour: "2-digit",
                                   minute: "2-digit",
-                                },
+                                }
                               )}
                             </p>
                           </div>
                           <div className="flex-shrink-0">
                             <span
-                              className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-full flex items-center gap-2 w-max ${query.status === "New" ? "bg-blue-50 text-blue-600 border border-blue-100" : query.status === "In Progress" ? "bg-amber-50 text-amber-600 border border-amber-100" : "bg-gray-50 text-gray-600 border border-gray-200"}`}
+                              className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-full flex items-center gap-2 w-max ${
+                                query.status === "New"
+                                  ? "bg-blue-50 text-blue-600 border border-blue-100"
+                                  : query.status === "In Progress"
+                                  ? "bg-amber-50 text-amber-600 border border-amber-100"
+                                  : "bg-gray-50 text-gray-600 border border-gray-200"
+                              }`}
                             >
                               <span
-                                className={`w-2 h-2 rounded-full ${query.status === "New" ? "bg-blue-500" : query.status === "In Progress" ? "bg-amber-500" : "bg-gray-400"}`}
+                                className={`w-2 h-2 rounded-full ${
+                                  query.status === "New"
+                                    ? "bg-blue-500"
+                                    : query.status === "In Progress"
+                                    ? "bg-amber-500"
+                                    : "bg-gray-400"
+                                }`}
                               ></span>
                               {query.status || "NEW"}
                             </span>
@@ -759,7 +766,7 @@ const AdminDashboard = () => {
             )}
 
             {/* ======================================= */}
-            {/* VIEW 4: CONTACT US RESPONSES (NAYA VIEW)*/}
+            {/* VIEW 4: CONTACT US RESPONSES (TABULAR)  */}
             {/* ======================================= */}
             {activeTab === "contacts" && (
               <motion.div
@@ -770,107 +777,206 @@ const AdminDashboard = () => {
                 exit="out"
                 transition={{ duration: 0.3 }}
               >
-                <div className="flex flex-col gap-6">
+                <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
+                  <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                    <div>
+                      <h3 className="font-bold text-lg text-gray-800">
+                        Contact Form Submissions
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        Total Enquiries: {contacts.length}
+                      </p>
+                    </div>
+                    <button
+                      onClick={fetchContacts}
+                      className="text-xs bg-gray-900 hover:bg-green-600 text-white px-4 py-2 rounded-full font-bold transition-colors"
+                    >
+                      Refresh
+                    </button>
+                  </div>
+
                   {isLoading ? (
-                    <div className="text-center p-12 text-gray-400 font-medium bg-white rounded-3xl border border-dashed border-gray-200">
+                    <div className="text-center p-12 text-gray-400 font-medium">
                       <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-purple-500" />
                       Loading contact responses...
                     </div>
                   ) : contacts.length === 0 ? (
-                    <div className="text-center p-12 text-gray-400 font-medium bg-white rounded-3xl border border-dashed border-gray-200">
+                    <div className="text-center p-12 text-gray-400 font-medium">
                       No contact submissions found.
                     </div>
                   ) : (
-                    contacts.map((contact) => (
-                      <div
-                        key={contact._id}
-                        className="bg-white rounded-[1.5rem] p-6 md:p-8 border border-gray-100 shadow-sm hover:shadow-lg hover:border-purple-100 transition-all duration-300 group"
-                      >
-                        {/* Header Row */}
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-50">
-                          <div>
-                            <div className="flex items-center gap-3 mb-2">
-                              <h4 className="text-2xl font-black text-gray-900 font-heading">
-                                {contact.name}
-                              </h4>
-                              {contact.company && (
-                                <span className="bg-purple-50 text-purple-700 border border-purple-100 text-xs font-bold px-2.5 py-1 rounded-md">
-                                  {contact.company}
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-sm font-medium text-gray-400 flex items-center gap-1.5">
-                              <Calendar size={14} />
-                              {new Date(contact.createdAt).toLocaleDateString(
-                                "en-IN",
-                                {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                },
-                              )}
-                            </p>
-                          </div>
-                          <div className="flex-shrink-0">
-                            <span
-                              className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-full flex items-center gap-2 w-max ${contact.status === "New" ? "bg-blue-50 text-blue-600 border border-blue-100" : contact.status === "In Progress" ? "bg-amber-50 text-amber-600 border border-amber-100" : "bg-gray-50 text-gray-600 border border-gray-200"}`}
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse min-w-[1100px]">
+                        <thead>
+                          <tr className="bg-white border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-500 font-bold">
+                            <th className="p-4 pl-6">Date</th>
+                            <th className="p-4">Buyer & Company</th>
+                            <th className="p-4">Contact Info</th>
+                            <th className="p-4">Country & Port</th>
+                            <th className="p-4">Product & Grade</th>
+                            <th className="p-4">Qty / Terms</th>
+                            <th className="p-4">Sample</th>
+                            <th className="p-4">Message</th>
+                            <th className="p-4 pr-6">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-50 text-sm">
+                          {contacts.map((contact) => (
+                            <tr
+                              key={contact._id}
+                              className="hover:bg-gray-50/70 transition-colors align-top"
                             >
-                              <span
-                                className={`w-2 h-2 rounded-full ${contact.status === "New" ? "bg-blue-500" : contact.status === "In Progress" ? "bg-amber-500" : "bg-gray-400"}`}
-                              ></span>
-                              {contact.status || "NEW"}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Detail Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-                          <div className="space-y-4">
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                              Client Location
-                            </p>
-                            <div className="flex items-center gap-3 text-sm text-gray-700 font-medium bg-gray-50/50 p-3 rounded-xl border border-gray-50">
-                              <Globe size={16} className="text-gray-400" />
-                              {contact.country || "Not Specified"}
-                            </div>
-                          </div>
-
-                          <div className="space-y-4">
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                              Order Requirements
-                            </p>
-                            <div className="flex items-center gap-4 bg-purple-50/50 p-4 rounded-xl border border-purple-100 group-hover:bg-purple-50 transition-colors">
-                              <div className="bg-white p-2.5 rounded-lg shadow-sm border border-purple-50">
-                                <Package
-                                  size={20}
-                                  className="text-purple-600"
-                                />
-                              </div>
-                              <div className="flex flex-col">
-                                <span className="text-xs font-bold text-purple-600 uppercase mb-0.5">
-                                  {contact.product || "Product"}
+                              {/* Date */}
+                              <td className="p-4 pl-6 whitespace-nowrap text-xs text-gray-500 font-medium">
+                                {new Date(contact.createdAt).toLocaleDateString(
+                                  "en-IN",
+                                  {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                  }
+                                )}
+                                <span className="block text-[11px] text-gray-400 mt-0.5">
+                                  {new Date(
+                                    contact.createdAt
+                                  ).toLocaleTimeString("en-IN", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
                                 </span>
-                                <span className="text-base font-black text-gray-900">
-                                  Qty: {contact.quantity || "N/A"}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                              </td>
 
-                        {/* Message Box */}
-                        <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 relative">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
-                            <MessageSquare size={14} /> Contact Message
-                          </p>
-                          <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap font-medium">
-                            {contact.message}
-                          </p>
-                        </div>
-                      </div>
-                    ))
+                              {/* Buyer & Company */}
+                              <td className="p-4">
+                                <p className="font-bold text-gray-900">
+                                  {contact.name}
+                                </p>
+                                {contact.company && (
+                                  <span className="inline-block mt-1 bg-purple-50 text-purple-700 border border-purple-100 text-[11px] font-bold px-2 py-0.5 rounded-md">
+                                    {contact.company}
+                                  </span>
+                                )}
+                              </td>
+
+                              {/* Email & Phone */}
+                              <td className="p-4 space-y-1.5">
+                                {contact.email ? (
+                                  <a
+                                    href={`mailto:${contact.email}`}
+                                    className="flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:underline"
+                                  >
+                                    <Mail size={13} className="shrink-0" />
+                                    {contact.email}
+                                  </a>
+                                ) : (
+                                  <span className="text-xs text-gray-400 italic">
+                                    No email
+                                  </span>
+                                )}
+                                {contact.phone ? (
+                                  <a
+                                    href={`tel:${contact.phone}`}
+                                    className="flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:text-green-600"
+                                  >
+                                    <Phone size={13} className="shrink-0" />
+                                    {contact.phone}
+                                  </a>
+                                ) : (
+                                  <span className="text-xs text-gray-400 italic block">
+                                    No phone
+                                  </span>
+                                )}
+                              </td>
+
+                              {/* Country & Destination Port */}
+                              <td className="p-4 space-y-1">
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-gray-800">
+                                  <Globe
+                                    size={13}
+                                    className="text-gray-400 shrink-0"
+                                  />
+                                  {contact.country || "N/A"}
+                                </div>
+                                <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                                  <Anchor
+                                    size={13}
+                                    className="text-gray-400 shrink-0"
+                                  />
+                                  {contact.destinationPort || "Port not set"}
+                                </div>
+                              </td>
+
+                              {/* Product & Grade */}
+                              <td className="p-4">
+                                <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-50 text-green-700 border border-green-100">
+                                  {contact.product || "General"}
+                                </span>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  Grade:{" "}
+                                  <span className="font-semibold text-gray-700">
+                                    {contact.grade || "Standard"}
+                                  </span>
+                                </p>
+                              </td>
+
+                              {/* Quantity & Incoterm */}
+                              <td className="p-4 whitespace-nowrap">
+                                <p className="text-xs font-black text-gray-900">
+                                  {contact.quantity || "N/A"}
+                                </p>
+                                <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-[11px] font-bold">
+                                  {contact.incoterm || "FOB"}
+                                </span>
+                              </td>
+
+                              {/* Sample Needed */}
+                              <td className="p-4 whitespace-nowrap">
+                                <span
+                                  className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                                    contact.sampleNeeded === "Yes"
+                                      ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                      : "bg-gray-100 text-gray-500"
+                                  }`}
+                                >
+                                  {contact.sampleNeeded || "No"}
+                                </span>
+                              </td>
+
+                              {/* Message */}
+                              <td className="p-4 max-w-[240px]">
+                                <p className="text-xs text-gray-600 leading-relaxed whitespace-pre-wrap line-clamp-4">
+                                  {contact.message}
+                                </p>
+                              </td>
+
+                              {/* Status */}
+                              <td className="p-4 pr-6 whitespace-nowrap">
+                                <span
+                                  className={`px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-full inline-flex items-center gap-1.5 ${
+                                    contact.status === "New"
+                                      ? "bg-blue-50 text-blue-600 border border-blue-100"
+                                      : contact.status === "In Progress"
+                                      ? "bg-amber-50 text-amber-600 border border-amber-100"
+                                      : "bg-gray-50 text-gray-600 border border-gray-200"
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full ${
+                                      contact.status === "New"
+                                        ? "bg-blue-500"
+                                        : contact.status === "In Progress"
+                                        ? "bg-amber-500"
+                                        : "bg-gray-400"
+                                    }`}
+                                  ></span>
+                                  {contact.status || "NEW"}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
               </motion.div>
