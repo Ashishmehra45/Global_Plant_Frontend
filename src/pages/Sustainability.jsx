@@ -12,12 +12,37 @@ import {
   Calendar,
   Clock,
   X,
+  Loader2,
 } from "lucide-react";
-import { blogPosts } from "./Blog"; // Agar Blog.jsx kisi aur folder mein ho toh path adjust kar lena
+import api from "../api/api";
 
 const Sustainability = () => {
   const containerRef = useRef(null);
+  const [blogs, setBlogs] = useState([]);
+  const [loadingBlogs, setLoadingBlogs] = useState(true);
   const [selectedPost, setSelectedPost] = useState(null);
+
+  // Fetch blogs dynamically from backend
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        setLoadingBlogs(true);
+        const res = await api.get("/blogs/getAll");
+        const data = res.data;
+        if (data?.success && Array.isArray(data.blogs)) {
+          setBlogs(data.blogs);
+        } else if (Array.isArray(data)) {
+          setBlogs(data);
+        }
+      } catch (err) {
+        console.error("Error fetching blogs:", err);
+      } finally {
+        setLoadingBlogs(false);
+      }
+    };
+
+    fetchBlogs();
+  }, []);
 
   // Lock background scroll & ESC key close when modal is open
   useEffect(() => {
@@ -93,7 +118,7 @@ const Sustainability = () => {
           >
             Built Into How We <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">
-              Source & Package.
+              Source &amp; Package.
             </span>
           </motion.h1>
 
@@ -226,7 +251,7 @@ const Sustainability = () => {
           </motion.div>
         </div>
 
-        {/* 3. From the Blog (Synced with Blog.jsx) */}
+        {/* 3. From the Blog (Synced dynamically with Backend) */}
         <section className="py-24 bg-white rounded-[3rem] shadow-xl border border-gray-100 px-6 sm:px-12 mb-32 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-50 rounded-full blur-[80px] -z-10"></div>
 
@@ -255,56 +280,67 @@ const Sustainability = () => {
             </motion.h2>
           </div>
 
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10"
-          >
-            {blogPosts.map((post) => (
-              <motion.div
-                key={post.id}
-                variants={fadeInUp}
-                whileHover={{ y: -5, scale: 1.02 }}
-                transition={{ duration: 0.3 }}
-                onClick={() => setSelectedPost(post)}
-                className="bg-gray-50 border border-gray-100 p-8 rounded-3xl hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col h-full"
-              >
-                <div className="flex items-center justify-between mb-6">
-                  <div className="bg-emerald-100 p-3 rounded-xl w-fit group-hover:bg-emerald-500 transition-colors duration-300">
-                    <FileText className="w-6 h-6 text-emerald-600 group-hover:text-white transition-colors duration-300" />
-                  </div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                    {post.category}
-                  </span>
-                </div>
-
-                <h3 className="text-xl font-bold text-gray-900 font-heading leading-tight mb-3 group-hover:text-emerald-700 transition-colors">
-                  {post.title}
-                </h3>
-
-                <p className="text-sm text-gray-500 leading-relaxed mb-6 line-clamp-3">
-                  {post.excerpt}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedPost(post);
-                  }}
-                  className="mt-auto pt-4 flex items-center gap-2 text-emerald-600 font-bold text-sm uppercase tracking-wider w-fit"
+          {loadingBlogs ? (
+            <div className="py-16 flex flex-col items-center justify-center text-gray-400">
+              <Loader2 className="w-8 h-8 animate-spin text-emerald-600 mb-3" />
+              <p className="text-sm font-medium">Loading articles...</p>
+            </div>
+          ) : blogs.length === 0 ? (
+            <div className="py-16 text-center text-gray-400 font-medium">
+              No articles published yet.
+            </div>
+          ) : (
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10"
+            >
+              {blogs.map((post) => (
+                <motion.div
+                  key={post._id}
+                  variants={fadeInUp}
+                  whileHover={{ y: -5, scale: 1.02 }}
+                  transition={{ duration: 0.3 }}
+                  onClick={() => setSelectedPost(post)}
+                  className="bg-gray-50 border border-gray-100 p-8 rounded-3xl hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col h-full"
                 >
-                  Read Article{" "}
-                  <ArrowRight
-                    size={16}
-                    className="group-hover:translate-x-1.5 transition-transform"
-                  />
-                </button>
-              </motion.div>
-            ))}
-          </motion.div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="bg-emerald-100 p-3 rounded-xl w-fit group-hover:bg-emerald-500 transition-colors duration-300">
+                      <FileText className="w-6 h-6 text-emerald-600 group-hover:text-white transition-colors duration-300" />
+                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+                      {post.category}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-bold text-gray-900 font-heading leading-tight mb-3 group-hover:text-emerald-700 transition-colors">
+                    {post.title}
+                  </h3>
+
+                  <p className="text-sm text-gray-500 leading-relaxed mb-6 line-clamp-3">
+                    {post.excerpt}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedPost(post);
+                    }}
+                    className="mt-auto pt-4 flex items-center gap-2 text-emerald-600 font-bold text-sm uppercase tracking-wider w-fit"
+                  >
+                    Read Article{" "}
+                    <ArrowRight
+                      size={16}
+                      className="group-hover:translate-x-1.5 transition-transform"
+                    />
+                  </button>
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
         </section>
       </div>
 
@@ -364,7 +400,7 @@ const Sustainability = () => {
 
                       <div className="flex items-center gap-3 pb-6 mb-6 border-b border-gray-100">
                         <div className="w-10 h-10 rounded-full bg-green-600 text-white font-bold flex items-center justify-center shrink-0">
-                          {selectedPost.author.charAt(0)}
+                          {selectedPost.author?.charAt(0) || "G"}
                         </div>
                         <div>
                           <p className="text-sm font-bold text-gray-900">
@@ -378,7 +414,7 @@ const Sustainability = () => {
                       </div>
 
                       <div className="space-y-5 text-gray-700 leading-relaxed text-base pb-4">
-                        {selectedPost.content.map((para, index) => (
+                        {selectedPost.content?.map((para, index) => (
                           <p key={index}>{para}</p>
                         ))}
                       </div>

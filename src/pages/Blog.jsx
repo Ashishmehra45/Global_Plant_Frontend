@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -9,48 +9,46 @@ import {
   BookOpen,
   User,
   X,
+  Loader2,
 } from "lucide-react";
-
-// Single source of truth: Sustainability ya Home page par bhi isi ko import kar lena
-export const blogPosts = [
-  {
-    id: 1,
-    slug: "how-to-export-spices-from-india-first-shipment-guide",
-    title: "How to Export Spices from India: A First-Shipment Guide",
-    excerpt:
-      "Say an importer in Dubai asks you to supply whole dried chilli. Before you buy a single bag, find out what they want, whether the spice can enter their market and what it will cost to ship.",
-    category: "Spices & Sourcing",
-    date: "7 December 2026",
-    readTime: "3 min read",
-    author: "Global Planet Team",
-    authorRole: "Export Desk",
-    image:
-      "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?q=80&w=1600&auto=format&fit=crop",
-    featured: true,
-    content: [
-      "Say an importer in Dubai asks you to supply whole dried chilli. Before you buy a single bag, find out what they want, whether the spice can enter their market and what it will cost to ship. That first conversation gives you the information you need to turn an enquiry into an order you can fulfil.",
-      "1. Confirm what the buyer is ordering. Ask for the chilli variety, grade, quantity and pack size. Confirm whether the buyer wants bulk sacks or retail packs and when they need the shipment. Check the buyer’s registered business details and ask for trade references before offering credit. Have the importer confirm entry rules for the exact product. Whole dried chilli, chilli powder and a blended seasoning can face different checks.",
-      "2. Get your registrations in place. Apply for an Importer Exporter Code (IEC) through DGFT and get the Spices Board’s exporter registration (CRES). Confirm your FSSAI licence category and GST setup. Check whether you need a Letter of Undertaking (LUT) or bond to export without paying integrated GST upfront. Ask your bank for its Authorised Dealer (AD) code and complete the Customs registration for your export location.",
-      "3. Quote what you can deliver. Add the cost of the raw spice, cleaning, testing, packaging and transport to the point where you hand over the goods. Put the grade, quantity, currency, named port and quote validity in writing. On an FOB sea shipment, you deliver the goods on board at the named Indian port and the buyer arranges the ocean freight. Agree on the payment schedule before committing to stock.",
-      "4. Test and label the actual batch. For chilli, agree on heat, colour and moisture before sending a sample. Once approved, test the lot you will actually ship for the required checks, such as pesticide residues and aflatoxin. Keep a sealed reference sample, match the lot number on the packs to the lab report and get the importer’s approval of the label before printing.",
-      "5. Check the paperwork and track payment. Prepare a commercial invoice and packing list. Your customs broker can file the shipping bill, which declares the goods to Indian Customs. The carrier issues a bill of lading for sea freight or an air waybill for air freight. Ask whether the shipment needs a certificate of origin, plant-health certificate or other documents. Before dispatch, check that the product code, weight and invoice value match across the paperwork. After delivery, reconcile the payment with your bank and generate an electronic Bank Realisation Certificate (e-BRC) if needed.",
-      "6. Check the destination before repeating the order. For the UK, ask the importer to confirm food safety requirements and eligibility for a lower duty under CETA. For the UAE, confirm food registration, Arabic labelling and whether the shipment qualifies under CEPA. For Australia, use BICON to check biosecurity conditions and check the ECTA tariff schedule where relevant. In each market, look up the duty using the product’s customs code (HS code) and confirm the proof of origin needed for any trade preference.",
-      "For example, two buyers may ask for the same weight of chilli, but one wants bulk sacks and the other wants small retail packs. The second order may need different labels, more packing work and a longer lead time. Ask both buyers for their packing and testing requirements before quoting. If any requirement changes after approval, confirm the new price and delivery schedule in writing.",
-      "Use a dated export quote for the exact grade, quantity and named port when comparing prices. Domestic spice prices can help you track raw material costs. Your export quote also needs to cover the testing, packing and delivery terms you’ve agreed to.",
-    ],
-  },
-];
-
-// Dynamic categories: Jaise-jaise naye blogs aayenge, unki category apne aap add hoti jayegi
-const blogCategories = [
-  "All",
-  ...Array.from(new Set(blogPosts.map((post) => post.category))),
-];
+import api from "../api/api";
 
 const Blog = () => {
+  const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPost, setSelectedPost] = useState(null);
+
+  // Fetch blogs from backend
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        setLoading(true);
+        const res = await api.get("/blogs/getAll");
+        const data = res.data;
+        if (data?.success && Array.isArray(data.blogs)) {
+          setBlogs(data.blogs);
+        } else if (Array.isArray(data)) {
+          setBlogs(data);
+        }
+      } catch (err) {
+        console.error("Error fetching blogs:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBlogs();
+  }, []);
+
+  // Dynamic categories from fetched blogs
+  const blogCategories = useMemo(() => {
+    const uniqueCats = Array.from(
+      new Set(blogs.map((post) => post.category).filter(Boolean))
+    );
+    return ["All", ...uniqueCats];
+  }, [blogs]);
 
   // Lock background scroll & support ESC key when modal is open
   useEffect(() => {
@@ -68,14 +66,14 @@ const Blog = () => {
     };
   }, [selectedPost]);
 
-  const featuredPost = blogPosts.find((post) => post.featured);
+  const featuredPost = blogs.find((post) => post.featured) || blogs[0];
 
-  const filteredPosts = blogPosts.filter((post) => {
+  const filteredPosts = blogs.filter((post) => {
     const matchesCategory =
       activeCategory === "All" || post.category === activeCategory;
     const matchesSearch =
-      post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      post.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+      (post.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (post.excerpt || "").toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -104,7 +102,7 @@ const Blog = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-5xl md:text-7xl font-black text-white font-heading mb-6 tracking-tight leading-tight"
           >
-            Insights &{" "}
+            Insights &amp;{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-teal-400">
               Perspectives
             </span>
@@ -167,186 +165,203 @@ const Blog = () => {
           </div>
         </motion.div>
 
-        {/* 3. Featured Main Article Banner */}
-        {!searchQuery && activeCategory === "All" && featuredPost && (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="mb-16"
-          >
-            <div
-              onClick={() => setSelectedPost(featuredPost)}
-              className="bg-gradient-to-br from-emerald-50 via-teal-50/30 to-white border border-teal-200/60 rounded-[3rem] p-8 lg:p-12 shadow-xl grid lg:grid-cols-12 gap-10 items-center group cursor-pointer hover:shadow-2xl transition-all duration-500"
-            >
-              <div className="lg:col-span-7 relative aspect-[16/10] rounded-[2rem] overflow-hidden shadow-md">
-                <img
-                  src={featuredPost.image}
-                  alt={featuredPost.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                />
-              </div>
-
-              <div className="lg:col-span-5 flex flex-col justify-between h-full py-2">
-                <div>
-                  <div className="flex items-center gap-4 text-xs font-bold text-teal-700 uppercase tracking-widest mb-4">
-                    <span className="bg-teal-100 px-3 py-1 rounded-full">
-                      {featuredPost.category}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock size={14} /> {featuredPost.readTime}
-                    </span>
-                  </div>
-
-                  <h2 className="text-3xl md:text-4xl font-black font-heading text-gray-950 mb-6 leading-tight group-hover:text-green-600 transition-colors">
-                    {featuredPost.title}
-                  </h2>
-
-                  <p className="text-gray-600 leading-relaxed font-light mb-8 text-lg">
-                    {featuredPost.excerpt}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-teal-100 pt-6">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center shrink-0">
-                      {featuredPost.author.charAt(0)}
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-gray-900">
-                        {featuredPost.author}
-                      </h4>
-                      <p className="text-xs text-gray-500 font-medium">
-                        {featuredPost.authorRole}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedPost(featuredPost);
-                    }}
-                    className="bg-gray-950 group-hover:bg-green-600 text-white px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors"
-                  >
-                    Read Article
-                    <ArrowRight
-                      size={16}
-                      className="group-hover:translate-x-1 transition-transform"
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* 4. Blog Posts Grid */}
-        {filteredPosts.length === 0 ? (
-          <div className="py-24 text-center bg-white rounded-[3rem] border border-dashed border-gray-200">
-            <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-2xl font-bold text-gray-800 mb-2">
-              No articles found
-            </h3>
-            <p className="text-gray-500">
-              Try adjusting your category selection or search term.
-            </p>
+        {/* Loading State */}
+        {loading ? (
+          <div className="py-24 flex flex-col items-center justify-center text-gray-500">
+            <Loader2 className="w-10 h-10 animate-spin text-green-600 mb-3" />
+            <p className="font-medium">Loading articles...</p>
           </div>
         ) : (
-          <motion.div
-            layout
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 [perspective:1200px]"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredPosts.map((post, idx) => (
-                <motion.div
-                  layout
-                  key={post.id}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: idx * 0.08,
-                  }}
-                  onClick={() => setSelectedPost(post)}
-                  className="group preserve-3d"
+          <>
+            {/* 3. Featured Main Article Banner */}
+            {!searchQuery && activeCategory === "All" && featuredPost && (
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+                className="mb-16"
+              >
+                <div
+                  onClick={() => setSelectedPost(featuredPost)}
+                  className="bg-gradient-to-br from-emerald-50 via-teal-50/30 to-white border border-teal-200/60 rounded-[3rem] p-8 lg:p-12 shadow-xl grid lg:grid-cols-12 gap-10 items-center group cursor-pointer hover:shadow-2xl transition-all duration-500"
                 >
-                  <motion.div
-                    whileHover={{ y: -8 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    className="bg-white rounded-[2.5rem] overflow-hidden shadow-lg hover:shadow-2xl border border-gray-100 flex flex-col h-full cursor-pointer relative"
-                  >
-                    {/* Image Header */}
-                    <div className="relative h-60 overflow-hidden bg-gray-100">
-                      <img
-                        src={post.image}
-                        alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
+                  <div className="lg:col-span-7 relative aspect-[16/10] rounded-[2rem] overflow-hidden shadow-md">
+                    <img
+                      src={featuredPost.image}
+                      alt={featuredPost.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    />
+                  </div>
 
-                      <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-sm">
-                        {post.category}
-                      </div>
-
-                      <div className="absolute bottom-4 left-4 text-white/90 text-xs font-semibold flex items-center gap-3">
-                        <span className="flex items-center gap-1">
-                          <Calendar size={13} /> {post.date}
+                  <div className="lg:col-span-5 flex flex-col justify-between h-full py-2">
+                    <div>
+                      <div className="flex items-center gap-4 text-xs font-bold text-teal-700 uppercase tracking-widest mb-4">
+                        <span className="bg-teal-100 px-3 py-1 rounded-full">
+                          {featuredPost.category}
                         </span>
-                        <span>•</span>
                         <span className="flex items-center gap-1">
-                          <Clock size={13} /> {post.readTime}
+                          <Clock size={14} /> {featuredPost.readTime}
                         </span>
                       </div>
+
+                      <h2 className="text-3xl md:text-4xl font-black font-heading text-gray-950 mb-6 leading-tight group-hover:text-green-600 transition-colors">
+                        {featuredPost.title}
+                      </h2>
+
+                      <p className="text-gray-600 leading-relaxed font-light mb-8 text-lg">
+                        {featuredPost.excerpt}
+                      </p>
                     </div>
 
-                    {/* Article Content */}
-                    <div className="p-8 flex flex-col flex-grow bg-white">
-                      <h3 className="text-2xl font-bold font-heading text-gray-950 mb-4 group-hover:text-green-600 transition-colors line-clamp-2 leading-snug">
-                        {post.title}
-                      </h3>
+                    <div className="flex items-center justify-between border-t border-teal-100 pt-6">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center shrink-0">
+                          {featuredPost.author?.charAt(0) || "G"}
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-bold text-gray-900">
+                            {featuredPost.author}
+                          </h4>
+                          <p className="text-xs text-gray-500 font-medium">
+                            {featuredPost.authorRole}
+                          </p>
+                        </div>
+                      </div>
 
-                      <p className="text-gray-500 text-sm mb-8 flex-grow line-clamp-3 leading-relaxed font-medium">
-                        {post.excerpt}
-                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedPost(featuredPost);
+                        }}
+                        className="bg-gray-950 group-hover:bg-green-600 text-white px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors"
+                      >
+                        Read Article
+                        <ArrowRight
+                          size={16}
+                          className="group-hover:translate-x-1 transition-transform"
+                        />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
 
-                      {/* Author & Read More */}
-                      <div className="border-t border-gray-100 pt-5 flex items-center justify-between mt-auto">
-                        <div className="flex items-center gap-2">
-                          <User size={16} className="text-green-600 shrink-0" />
-                          <div>
-                            <span className="text-xs font-bold text-gray-800 block leading-tight">
-                              {post.author}
+            {/* 4. Blog Posts Grid */}
+            {filteredPosts.length === 0 ? (
+              <div className="py-24 text-center bg-white rounded-[3rem] border border-dashed border-gray-200">
+                <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-2xl font-bold text-gray-800 mb-2">
+                  No articles found
+                </h3>
+                <p className="text-gray-500">
+                  Try adjusting your category selection or search term.
+                </p>
+              </div>
+            ) : (
+              <motion.div
+                layout
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 [perspective:1200px]"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filteredPosts.map((post, idx) => (
+                    <motion.div
+                      layout
+                      key={post._id}
+                      initial={{ opacity: 0, y: 40 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{
+                        duration: 0.4,
+                        delay: idx * 0.08,
+                      }}
+                      onClick={() => setSelectedPost(post)}
+                      className="group preserve-3d"
+                    >
+                      <motion.div
+                        whileHover={{ y: -8 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 300,
+                          damping: 20,
+                        }}
+                        className="bg-white rounded-[2.5rem] overflow-hidden shadow-lg hover:shadow-2xl border border-gray-100 flex flex-col h-full cursor-pointer relative"
+                      >
+                        {/* Image Header */}
+                        <div className="relative h-60 overflow-hidden bg-gray-100">
+                          <img
+                            src={post.image}
+                            alt={post.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
+
+                          <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-sm">
+                            {post.category}
+                          </div>
+
+                          <div className="absolute bottom-4 left-4 text-white/90 text-xs font-semibold flex items-center gap-3">
+                            <span className="flex items-center gap-1">
+                              <Calendar size={13} /> {post.date}
                             </span>
-                            <span className="text-[11px] text-gray-400 font-medium">
-                              {post.authorRole}
+                            <span>•</span>
+                            <span className="flex items-center gap-1">
+                              <Clock size={13} /> {post.readTime}
                             </span>
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedPost(post);
-                          }}
-                          className="text-xs font-bold uppercase tracking-widest text-green-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform"
-                        >
-                          Read Article <ArrowRight size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+                        {/* Article Content */}
+                        <div className="p-8 flex flex-col flex-grow bg-white">
+                          <h3 className="text-2xl font-bold font-heading text-gray-950 mb-4 group-hover:text-green-600 transition-colors line-clamp-2 leading-snug">
+                            {post.title}
+                          </h3>
+
+                          <p className="text-gray-500 text-sm mb-8 flex-grow line-clamp-3 leading-relaxed font-medium">
+                            {post.excerpt}
+                          </p>
+
+                          {/* Author & Read More */}
+                          <div className="border-t border-gray-100 pt-5 flex items-center justify-between mt-auto">
+                            <div className="flex items-center gap-2">
+                              <User
+                                size={16}
+                                className="text-green-600 shrink-0"
+                              />
+                              <div>
+                                <span className="text-xs font-bold text-gray-800 block leading-tight">
+                                  {post.author}
+                                </span>
+                                <span className="text-[11px] text-gray-400 font-medium">
+                                  {post.authorRole}
+                                </span>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedPost(post);
+                              }}
+                              className="text-xs font-bold uppercase tracking-widest text-green-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform"
+                            >
+                              Read Article <ArrowRight size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            )}
+          </>
         )}
       </div>
 
-      {/* 5. Article Reader Modal (Rendered via Portal above Navbar) */}
+      {/* 5. Article Reader Modal */}
       {typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
@@ -366,7 +381,6 @@ const Blog = () => {
                   onClick={(e) => e.stopPropagation()}
                   className="bg-white rounded-[2rem] max-w-3xl w-full max-h-[88vh] shadow-2xl relative flex flex-col overflow-hidden"
                 >
-                  {/* Always-visible Close Button */}
                   <button
                     onClick={() => setSelectedPost(null)}
                     aria-label="Close article"
@@ -375,9 +389,7 @@ const Blog = () => {
                     <X size={20} />
                   </button>
 
-                  {/* Inner Scrollable Area */}
                   <div className="overflow-y-auto flex-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded-full">
-                    {/* Hero Image */}
                     <div className="h-56 sm:h-72 w-full overflow-hidden bg-gray-100 shrink-0">
                       <img
                         src={selectedPost.image}
@@ -386,7 +398,6 @@ const Blog = () => {
                       />
                     </div>
 
-                    {/* Article Body */}
                     <div className="p-6 sm:p-10">
                       <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-teal-700 uppercase tracking-wider mb-4">
                         <span className="bg-teal-50 px-3 py-1 rounded-full border border-teal-100">
@@ -406,7 +417,7 @@ const Blog = () => {
 
                       <div className="flex items-center gap-3 pb-6 mb-6 border-b border-gray-100">
                         <div className="w-10 h-10 rounded-full bg-green-600 text-white font-bold flex items-center justify-center shrink-0">
-                          {selectedPost.author.charAt(0)}
+                          {selectedPost.author?.charAt(0) || "G"}
                         </div>
                         <div>
                           <p className="text-sm font-bold text-gray-900">
@@ -420,7 +431,7 @@ const Blog = () => {
                       </div>
 
                       <div className="space-y-5 text-gray-700 leading-relaxed text-base pb-4">
-                        {selectedPost.content.map((para, index) => (
+                        {selectedPost.content?.map((para, index) => (
                           <p key={index}>{para}</p>
                         ))}
                       </div>

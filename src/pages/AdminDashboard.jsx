@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Package,
@@ -18,6 +18,11 @@ import {
   Users,
   Globe,
   Anchor,
+  FileText,
+  PenTool,
+  Trash2,
+  Star,
+  Clock,
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import api from "../api/api";
@@ -30,16 +35,18 @@ const AdminDashboard = () => {
 
   const [activeTab, setActiveTab] = useState("dashboard");
   const [imagePreview, setImagePreview] = useState(null);
+  const [blogImagePreview, setBlogImagePreview] = useState(null);
 
   // --- DATA STATES ---
   const [products, setProducts] = useState([]);
   const [queries, setQueries] = useState([]);
   const [contacts, setContacts] = useState([]);
+  const [blogs, setBlogs] = useState([]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form State
+  // Product Form State
   const [newProduct, setNewProduct] = useState({
     name: "",
     category: "Spices",
@@ -47,12 +54,39 @@ const AdminDashboard = () => {
     desc: "",
   });
 
+  // Blog Form State
+  const [newBlog, setNewBlog] = useState({
+    title: "",
+    category: "",
+    excerpt: "",
+    date: "",
+    readTime: "3 min read",
+    author: "Global Planet Products Export Pvt. Ltd.",
+    authorRole: "Export Desk",
+    featured: false,
+    content: "",
+    image: null,
+  });
+
+  // Existing blog categories for autocomplete suggestions
+  const existingBlogCategories = useMemo(() => {
+    const defaults = [
+      "Spices & Sourcing",
+      "Trust & Credibility",
+      "Market Trends",
+      "Export Standards",
+    ];
+    const fromDb = blogs.map((b) => b.category).filter(Boolean);
+    return Array.from(new Set([...defaults, ...fromDb]));
+  }, [blogs]);
+
   // --- API CALLS (Only run if authenticated) ---
   useEffect(() => {
     if (isAuthenticated) {
       fetchProducts();
       fetchQueries();
       fetchContacts();
+      fetchBlogs();
     }
   }, [isAuthenticated]);
 
@@ -93,7 +127,19 @@ const AdminDashboard = () => {
     }
   };
 
-  // --- FORM SUBMIT HANDLER ---
+  const fetchBlogs = async () => {
+    try {
+      setIsLoading(true);
+      const response = await api.get("/blogs/getAll");
+      setBlogs(response.data.blogs || response.data || []);
+    } catch (error) {
+      console.error("Error fetching blogs:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // --- PRODUCT FORM SUBMIT HANDLER ---
   const handleAddProduct = async (e) => {
     e.preventDefault();
 
@@ -137,6 +183,98 @@ const AdminDashboard = () => {
     }
   };
 
+  // --- BLOG FORM SUBMIT HANDLER ---
+  const handleAddBlog = async (e) => {
+    e.preventDefault();
+
+    if (
+      !newBlog.title.trim() ||
+      !newBlog.category.trim() ||
+      !newBlog.excerpt.trim() ||
+      !newBlog.content.trim() ||
+      !newBlog.image
+    ) {
+      toast.error("Please fill all required blog fields and upload an image!");
+      return;
+    }
+
+    const loadingToast = toast.loading("Publishing blog article...");
+
+    try {
+      setIsSubmitting(true);
+      const formData = new FormData();
+      formData.append("title", newBlog.title.trim());
+      formData.append("category", newBlog.category.trim());
+      formData.append("excerpt", newBlog.excerpt.trim());
+      if (newBlog.date.trim()) formData.append("date", newBlog.date.trim());
+      formData.append("readTime", newBlog.readTime.trim() || "3 min read");
+      formData.append(
+        "author",
+        newBlog.author.trim() || "Global Planet Products Export Pvt. Ltd."
+      );
+      formData.append("authorRole", newBlog.authorRole.trim() || "Export Desk");
+      formData.append("featured", String(newBlog.featured));
+      formData.append("content", newBlog.content);
+      formData.append("image", newBlog.image);
+
+      const response = await api.post("/blogs/create", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      toast.dismiss(loadingToast);
+      toast.success("🎉 Blog published successfully!");
+
+      const createdBlog = response.data.blog;
+      setBlogs((prev) => {
+        const updatedPrev = createdBlog.featured
+          ? prev.map((b) => ({ ...b, featured: false }))
+          : prev;
+        return [createdBlog, ...updatedPrev];
+      });
+
+      setNewBlog({
+        title: "",
+        category: "",
+        excerpt: "",
+        date: "",
+        readTime: "3 min read",
+        author: "Global Planet Products Export Pvt. Ltd.",
+        authorRole: "Export Desk",
+        featured: false,
+        content: "",
+        image: null,
+      });
+      setBlogImagePreview(null);
+      setActiveTab("blogs");
+    } catch (error) {
+      console.error("Error adding blog:", error);
+      toast.dismiss(loadingToast);
+      toast.error(error.response?.data?.message || "❌ Failed to publish blog!");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // --- DELETE BLOG HANDLER ---
+  const handleDeleteBlog = async (blogId) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this blog article?"
+    );
+    if (!confirmDelete) return;
+
+    const loadingToast = toast.loading("Deleting blog...");
+    try {
+      await api.delete(`/blogs/${blogId}`);
+      setBlogs((prev) => prev.filter((b) => b._id !== blogId));
+      toast.dismiss(loadingToast);
+      toast.success("Blog deleted successfully!");
+    } catch (error) {
+      console.error("Error deleting blog:", error);
+      toast.dismiss(loadingToast);
+      toast.error(error.response?.data?.message || "Failed to delete blog!");
+    }
+  };
+
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -145,9 +283,25 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleBlogImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setNewBlog((prev) => ({ ...prev, image: file }));
+      setBlogImagePreview(URL.createObjectURL(file));
+    }
+  };
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setNewProduct((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleBlogInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setNewBlog((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
   // --- LOGIN HANDLER ---
@@ -251,7 +405,7 @@ const AdminDashboard = () => {
           </span>
         </div>
 
-        <nav className="flex-1 px-4 py-8 space-y-2">
+        <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto">
           <SidebarButton
             icon={LayoutDashboard}
             label="Overview"
@@ -269,6 +423,18 @@ const AdminDashboard = () => {
             label="Create Product"
             isActive={activeTab === "create"}
             onClick={() => setActiveTab("create")}
+          />
+          <SidebarButton
+            icon={FileText}
+            label="Manage Blogs"
+            isActive={activeTab === "blogs"}
+            onClick={() => setActiveTab("blogs")}
+          />
+          <SidebarButton
+            icon={PenTool}
+            label="Write Blog"
+            isActive={activeTab === "create-blog"}
+            onClick={() => setActiveTab("create-blog")}
           />
           <SidebarButton
             icon={MessageSquare}
@@ -330,7 +496,7 @@ const AdminDashboard = () => {
                 exit="out"
                 transition={{ duration: 0.3 }}
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
                   <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col hover:shadow-md transition-shadow">
                     <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-4">
                       <Package size={24} />
@@ -341,6 +507,20 @@ const AdminDashboard = () => {
                       </p>
                       <h3 className="text-3xl font-black text-gray-900">
                         {products.length}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col hover:shadow-md transition-shadow">
+                    <div className="w-12 h-12 bg-teal-50 rounded-2xl flex items-center justify-center text-teal-600 mb-4">
+                      <FileText size={24} />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
+                        Published Blogs
+                      </p>
+                      <h3 className="text-3xl font-black text-gray-900">
+                        {blogs.length}
                       </h3>
                     </div>
                   </div>
@@ -396,8 +576,9 @@ const AdminDashboard = () => {
                       Welcome to the Command Center
                     </h2>
                     <p className="text-gray-500 max-w-xl text-lg mb-8 leading-relaxed font-medium">
-                      Manage your entire global export catalog and monitor
-                      client leads seamlessly from this unified dashboard.
+                      Manage your entire global export catalog, publish insight
+                      articles, and monitor client leads seamlessly from this
+                      unified dashboard.
                     </p>
                     <div className="flex flex-wrap gap-4">
                       <button
@@ -405,6 +586,12 @@ const AdminDashboard = () => {
                         className="bg-green-500 hover:bg-green-600 text-white px-8 py-3.5 rounded-xl font-bold transition-all shadow-lg hover:shadow-green-500/30 flex items-center gap-2"
                       >
                         <PlusCircle size={18} /> Add Product
+                      </button>
+                      <button
+                        onClick={() => setActiveTab("create-blog")}
+                        className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-3.5 rounded-xl font-bold transition-all shadow-lg hover:shadow-teal-500/30 flex items-center gap-2"
+                      >
+                        <PenTool size={18} /> Write Blog
                       </button>
                       <button
                         onClick={() => setActiveTab("queries")}
@@ -631,7 +818,354 @@ const AdminDashboard = () => {
             )}
 
             {/* ======================================= */}
-            {/* VIEW 3: PRODUCT QUERIES                 */}
+            {/* VIEW 3: MANAGE BLOGS                    */}
+            {/* ======================================= */}
+            {activeTab === "blogs" && (
+              <motion.div
+                key="blogs"
+                variants={pageVariants}
+                initial="initial"
+                animate="in"
+                exit="out"
+                transition={{ duration: 0.3 }}
+              >
+                <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
+                  <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                    <div>
+                      <h3 className="font-bold text-lg text-gray-800">
+                        Published Articles
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        Categories on the website auto-update from these blogs.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setActiveTab("create-blog")}
+                      className="text-sm bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full font-bold transition-colors"
+                    >
+                      + Write New Blog
+                    </button>
+                  </div>
+
+                  {isLoading ? (
+                    <div className="p-12 flex flex-col items-center justify-center text-gray-400">
+                      <Loader2 className="w-8 h-8 animate-spin text-green-500 mb-2" />
+                      Loading blogs...
+                    </div>
+                  ) : blogs.length === 0 ? (
+                    <div className="p-12 text-center text-gray-400 font-medium">
+                      No blogs published yet. Click &quot;Write New Blog&quot; to add one.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-white border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-bold">
+                            <th className="p-4 pl-6 w-20">Cover</th>
+                            <th className="p-4">Article Title</th>
+                            <th className="p-4">Category</th>
+                            <th className="p-4">Date &amp; Read Time</th>
+                            <th className="p-4">Featured</th>
+                            <th className="p-4 text-right pr-6">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-50">
+                          {blogs.map((blog) => (
+                            <tr
+                              key={blog._id}
+                              className="hover:bg-gray-50/50 transition-colors"
+                            >
+                              <td className="p-4 pl-6">
+                                {blog.image ? (
+                                  <img
+                                    src={blog.image}
+                                    alt={blog.title}
+                                    className="w-14 h-10 rounded-lg object-cover border border-gray-200 shadow-sm"
+                                  />
+                                ) : (
+                                  <div className="w-14 h-10 rounded-lg bg-gray-100 flex items-center justify-center border border-gray-200">
+                                    <ImageIcon
+                                      size={16}
+                                      className="text-gray-400"
+                                    />
+                                  </div>
+                                )}
+                              </td>
+                              <td className="p-4 max-w-md">
+                                <p className="text-gray-900 font-bold line-clamp-1">
+                                  {blog.title}
+                                </p>
+                                <p className="text-xs text-gray-400 line-clamp-1 mt-0.5">
+                                  {blog.excerpt}
+                                </p>
+                              </td>
+                              <td className="p-4 whitespace-nowrap">
+                                <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-100">
+                                  {blog.category}
+                                </span>
+                              </td>
+                              <td className="p-4 whitespace-nowrap text-xs text-gray-500 font-medium">
+                                <div className="flex items-center gap-1.5">
+                                  <Calendar size={13} className="text-gray-400" />
+                                  {blog.date}
+                                </div>
+                                <div className="flex items-center gap-1.5 text-gray-400 mt-1">
+                                  <Clock size={12} />
+                                  {blog.readTime}
+                                </div>
+                              </td>
+                              <td className="p-4 whitespace-nowrap">
+                                {blog.featured ? (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                    <Star size={12} className="fill-amber-500" />
+                                    Featured
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-gray-400">
+                                    Standard
+                                  </span>
+                                )}
+                              </td>
+                              <td className="p-4 text-right pr-6">
+                                <button
+                                  onClick={() => handleDeleteBlog(blog._id)}
+                                  title="Delete blog"
+                                  className="text-gray-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors"
+                                >
+                                  <Trash2 size={18} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+
+            {/* ======================================= */}
+            {/* VIEW 4: CREATE BLOG                     */}
+            {/* ======================================= */}
+            {activeTab === "create-blog" && (
+              <motion.div
+                key="create-blog"
+                variants={pageVariants}
+                initial="initial"
+                animate="in"
+                exit="out"
+                transition={{ duration: 0.3 }}
+              >
+                <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 max-w-4xl">
+                  <h3 className="font-black text-2xl text-gray-900 mb-2 font-heading">
+                    Publish New Blog Article
+                  </h3>
+                  <p className="text-sm text-gray-500 mb-6">
+                    Enter a new category name anytime—it will automatically
+                    appear in the website filter tabs.
+                  </p>
+
+                  <form className="space-y-6" onSubmit={handleAddBlog}>
+                    {/* Title */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold text-gray-700">
+                        Article Title *
+                      </label>
+                      <input
+                        required
+                        name="title"
+                        value={newBlog.title}
+                        onChange={handleBlogInputChange}
+                        type="text"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                        placeholder="e.g., How to Export Spices from India: A First-Shipment Guide"
+                      />
+                    </div>
+
+                    {/* Category, Date, Read Time */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">
+                          Category *
+                        </label>
+                        <input
+                          required
+                          list="blog-category-suggestions"
+                          name="category"
+                          value={newBlog.category}
+                          onChange={handleBlogInputChange}
+                          type="text"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                          placeholder="e.g., Spices & Sourcing"
+                        />
+                        <datalist id="blog-category-suggestions">
+                          {existingBlogCategories.map((cat) => (
+                            <option key={cat} value={cat} />
+                          ))}
+                        </datalist>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">
+                          Publish Date (Optional)
+                        </label>
+                        <input
+                          name="date"
+                          value={newBlog.date}
+                          onChange={handleBlogInputChange}
+                          type="text"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                          placeholder="e.g., 7 December 2026"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">
+                          Read Time
+                        </label>
+                        <input
+                          name="readTime"
+                          value={newBlog.readTime}
+                          onChange={handleBlogInputChange}
+                          type="text"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                          placeholder="e.g., 3 min read"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Author & Role */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">
+                          Author Name
+                        </label>
+                        <input
+                          name="author"
+                          value={newBlog.author}
+                          onChange={handleBlogInputChange}
+                          type="text"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">
+                          Author Role
+                        </label>
+                        <input
+                          name="authorRole"
+                          value={newBlog.authorRole}
+                          onChange={handleBlogInputChange}
+                          type="text"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Cover Image */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold text-gray-700">
+                        Upload Cover Image *
+                      </label>
+                      <div className="flex items-center gap-4">
+                        {blogImagePreview ? (
+                          <img
+                            src={blogImagePreview}
+                            alt="Blog Cover Preview"
+                            className="w-24 h-16 rounded-xl object-cover border border-gray-200 shadow-sm shrink-0"
+                          />
+                        ) : (
+                          <div className="w-24 h-16 rounded-xl bg-gray-100 flex items-center justify-center border border-dashed border-gray-300 shrink-0 text-gray-400">
+                            <ImageIcon size={24} />
+                          </div>
+                        )}
+                        <input
+                          required
+                          name="image"
+                          onChange={handleBlogImageChange}
+                          type="file"
+                          accept="image/*"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Excerpt */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold text-gray-700">
+                        Short Summary (Excerpt) *
+                      </label>
+                      <textarea
+                        required
+                        name="excerpt"
+                        value={newBlog.excerpt}
+                        onChange={handleBlogInputChange}
+                        rows="2"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all resize-none"
+                        placeholder="A crisp 1-2 sentence preview shown on the blog card..."
+                      ></textarea>
+                    </div>
+
+                    {/* Full Content */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold text-gray-700">
+                        Full Article Content *{" "}
+                        <span className="text-xs font-normal text-gray-400">
+                          (Press Enter between paragraphs)
+                        </span>
+                      </label>
+                      <textarea
+                        required
+                        name="content"
+                        value={newBlog.content}
+                        onChange={handleBlogInputChange}
+                        rows="8"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                        placeholder="Paste or write your full article paragraphs here..."
+                      ></textarea>
+                    </div>
+
+                    {/* Featured Checkbox */}
+                    <label className="flex items-center gap-3 cursor-pointer w-max">
+                      <input
+                        type="checkbox"
+                        name="featured"
+                        checked={newBlog.featured}
+                        onChange={handleBlogInputChange}
+                        className="w-5 h-5 rounded accent-green-600 cursor-pointer"
+                      />
+                      <span className="text-sm font-bold text-gray-700">
+                        Mark as Featured Banner Article
+                      </span>
+                    </label>
+
+                    <div className="pt-4 flex justify-end gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("blogs")}
+                        className="px-6 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="flex items-center gap-2 bg-gray-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-600 transition-colors shadow-lg disabled:opacity-70"
+                      >
+                        {isSubmitting ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : null}
+                        {isSubmitting ? "Publishing..." : "Publish Article"}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </motion.div>
+            )}
+
+            {/* ======================================= */}
+            {/* VIEW 5: PRODUCT QUERIES                 */}
             {/* ======================================= */}
             {activeTab === "queries" && (
               <motion.div
@@ -766,7 +1300,7 @@ const AdminDashboard = () => {
             )}
 
             {/* ======================================= */}
-            {/* VIEW 4: CONTACT US RESPONSES (TABULAR)  */}
+            {/* VIEW 6: CONTACT US RESPONSES (TABULAR)  */}
             {/* ======================================= */}
             {activeTab === "contacts" && (
               <motion.div
@@ -810,10 +1344,10 @@ const AdminDashboard = () => {
                         <thead>
                           <tr className="bg-white border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-500 font-bold">
                             <th className="p-4 pl-6">Date</th>
-                            <th className="p-4">Buyer & Company</th>
+                            <th className="p-4">Buyer &amp; Company</th>
                             <th className="p-4">Contact Info</th>
-                            <th className="p-4">Country & Port</th>
-                            <th className="p-4">Product & Grade</th>
+                            <th className="p-4">Country &amp; Port</th>
+                            <th className="p-4">Product &amp; Grade</th>
                             <th className="p-4">Qty / Terms</th>
                             <th className="p-4">Sample</th>
                             <th className="p-4">Message</th>
