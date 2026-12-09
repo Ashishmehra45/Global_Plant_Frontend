@@ -11,77 +11,40 @@ import {
   X,
 } from "lucide-react";
 
-const blogCategories = [
-  "All",
-  "Market Trends",
-  "Spices & Sourcing",
-  "Export Standards",
-];
-
 // Single source of truth: Sustainability ya Home page par bhi isi ko import kar lena
 export const blogPosts = [
   {
     id: 1,
-    slug: "global-rice-trade-outlook-2026",
-    title: "Global Rice Trade Outlook 2026: Supply Chains & Demand Shifts",
+    slug: "how-to-export-spices-from-india-first-shipment-guide",
+    title: "How to Export Spices from India: A First-Shipment Guide",
     excerpt:
-      "An overview of international demand patterns, freight dynamics, and Indian grain export readiness across Middle Eastern and European markets.",
-    category: "Market Trends",
-    date: "July 24, 2026",
-    readTime: "3 min read",
-    author: "Ravi K. Tiwari",
-    authorRole: "Co-founder",
-    image:
-      "https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=1600&auto=format&fit=crop",
-    featured: true,
-    content: [
-      "Global demand for Indian agricultural staples continues to shift toward traceable, pre-inspected bulk shipments. Importers across the Middle East, Europe, and Southeast Asia are prioritizing consistent grain length, controlled moisture levels, and predictable transit schedules over spot-market pricing.",
-      "With port congestion and container availability fluctuating across key maritime corridors, early shipment planning and clear Incoterms (FOB/CIF) have become essential for protecting buyer margins.",
-      "At Global Planet Products Export Pvt. Ltd., we align direct farm-gate sourcing with standardized cleaning, sorting, and pre-shipment documentation so buyers receive export-ready cargo without customs delays.",
-    ],
-  },
-  {
-    id: 2,
-    slug: "export-grade-indian-spices-quality-benchmarks",
-    title:
-      "Sourcing Export-Grade Indian Spices: Cumin, Turmeric & Coriander Benchmarks",
-    excerpt:
-      "What international buyers check before finalizing a container—from machine-clean purity and moisture limits to volatile oil retention.",
+      "Say an importer in Dubai asks you to supply whole dried chilli. Before you buy a single bag, find out what they want, whether the spice can enter their market and what it will cost to ship.",
     category: "Spices & Sourcing",
-    date: "July 10, 2026",
+    date: "7 December 2026",
     readTime: "3 min read",
-    author: "Ravi K. Tiwari",
-    authorRole: "Co-founder",
+    author: "Global Planet Team",
+    authorRole: "Export Desk",
     image:
       "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?q=80&w=1600&auto=format&fit=crop",
-    featured: false,
+    featured: true,
     content: [
-      "India remains the primary global origin for whole spices such as Cumin Seeds, Turmeric Fingers, and Coriander. However, passing destination port inspections requires strict control over purity (99% to 99.5% Sortex/Machine Clean), moisture percentage, and admixture limits.",
-      "For Turmeric and Cumin, buyers also evaluate curcumin percentage and essential oil content alongside pesticide residue compliance suited to EU, US, and GCC norms.",
-      "Working directly with Madhya Pradesh and Gujarat mandis and verified cleaning units allows us to match batch-specific lab reports with buyer specifications prior to stuffing.",
+      "Say an importer in Dubai asks you to supply whole dried chilli. Before you buy a single bag, find out what they want, whether the spice can enter their market and what it will cost to ship. That first conversation gives you the information you need to turn an enquiry into an order you can fulfil.",
+      "1. Confirm what the buyer is ordering. Ask for the chilli variety, grade, quantity and pack size. Confirm whether the buyer wants bulk sacks or retail packs and when they need the shipment. Check the buyer’s registered business details and ask for trade references before offering credit. Have the importer confirm entry rules for the exact product. Whole dried chilli, chilli powder and a blended seasoning can face different checks.",
+      "2. Get your registrations in place. Apply for an Importer Exporter Code (IEC) through DGFT and get the Spices Board’s exporter registration (CRES). Confirm your FSSAI licence category and GST setup. Check whether you need a Letter of Undertaking (LUT) or bond to export without paying integrated GST upfront. Ask your bank for its Authorised Dealer (AD) code and complete the Customs registration for your export location.",
+      "3. Quote what you can deliver. Add the cost of the raw spice, cleaning, testing, packaging and transport to the point where you hand over the goods. Put the grade, quantity, currency, named port and quote validity in writing. On an FOB sea shipment, you deliver the goods on board at the named Indian port and the buyer arranges the ocean freight. Agree on the payment schedule before committing to stock.",
+      "4. Test and label the actual batch. For chilli, agree on heat, colour and moisture before sending a sample. Once approved, test the lot you will actually ship for the required checks, such as pesticide residues and aflatoxin. Keep a sealed reference sample, match the lot number on the packs to the lab report and get the importer’s approval of the label before printing.",
+      "5. Check the paperwork and track payment. Prepare a commercial invoice and packing list. Your customs broker can file the shipping bill, which declares the goods to Indian Customs. The carrier issues a bill of lading for sea freight or an air waybill for air freight. Ask whether the shipment needs a certificate of origin, plant-health certificate or other documents. Before dispatch, check that the product code, weight and invoice value match across the paperwork. After delivery, reconcile the payment with your bank and generate an electronic Bank Realisation Certificate (e-BRC) if needed.",
+      "6. Check the destination before repeating the order. For the UK, ask the importer to confirm food safety requirements and eligibility for a lower duty under CETA. For the UAE, confirm food registration, Arabic labelling and whether the shipment qualifies under CEPA. For Australia, use BICON to check biosecurity conditions and check the ECTA tariff schedule where relevant. In each market, look up the duty using the product’s customs code (HS code) and confirm the proof of origin needed for any trade preference.",
+      "For example, two buyers may ask for the same weight of chilli, but one wants bulk sacks and the other wants small retail packs. The second order may need different labels, more packing work and a longer lead time. Ask both buyers for their packing and testing requirements before quoting. If any requirement changes after approval, confirm the new price and delivery schedule in writing.",
+      "Use a dated export quote for the exact grade, quantity and named port when comparing prices. Domestic spice prices can help you track raw material costs. Your export quote also needs to cover the testing, packing and delivery terms you’ve agreed to.",
     ],
   },
-  {
-    id: 3,
-    slug: "container-readiness-export-documentation-guide",
-    title:
-      "Export Documentation & Pre-Shipment QC: Ensuring Smooth Customs Clearance",
-    excerpt:
-      "A quick checklist of lab reports, phytosanitary certificates, and moisture-safe packing required for hassle-free international delivery.",
-    category: "Export Standards",
-    date: "June 22, 2026",
-    readTime: "2 min read",
-    author: "Ravi K. Tiwari",
-    authorRole: "Co-founder",
-    image:
-      "https://images.unsplash.com/photo-1578575437130-527eed3abbec?q=80&w=1600&auto=format&fit=crop",
-    featured: false,
-    content: [
-      "Even the finest agricultural cargo can face costly demurrage if export documentation is incomplete. Every international shipment requires accurate Commercial Invoices, Packing Lists, Certificates of Origin, and Phytosanitary Certificates.",
-      "Equally important is container-level quality control—using export-grade PP or paper bags, moisture desiccants, and third-party inspection when requested by the buyer.",
-      "Our export desk coordinates lab testing, stuffing supervision, and digital document verification ahead of vessel departure to keep your supply chain predictable.",
-    ],
-  },
+];
+
+// Dynamic categories: Jaise-jaise naye blogs aayenge, unki category apne aap add hoti jayegi
+const blogCategories = [
+  "All",
+  ...Array.from(new Set(blogPosts.map((post) => post.category))),
 ];
 
 const Blog = () => {
