@@ -193,7 +193,7 @@ const Blog = () => {
                     />
                   </div>
 
-                  <div className="lg:col-span-5 flex flex-col justify-between h-full py-2">
+                  <div className="lg:col-span-5 flex flex-col justify-between h-full py-2 min-w-0">
                     <div>
                       <div className="flex items-center gap-4 text-xs font-bold text-teal-700 uppercase tracking-widest mb-4">
                         <span className="bg-teal-100 px-3 py-1 rounded-full">
@@ -213,16 +213,16 @@ const Blog = () => {
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-teal-100 pt-6">
-                      <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between gap-4 border-t border-teal-100 pt-6">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center shrink-0">
                           {featuredPost.author?.charAt(0) || "G"}
                         </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-gray-900">
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-bold text-gray-900 truncate">
                             {featuredPost.author}
                           </h4>
-                          <p className="text-xs text-gray-500 font-medium">
+                          <p className="text-xs text-gray-500 font-medium truncate">
                             {featuredPost.authorRole}
                           </p>
                         </div>
@@ -234,12 +234,12 @@ const Blog = () => {
                           e.stopPropagation();
                           setSelectedPost(featuredPost);
                         }}
-                        className="bg-gray-950 group-hover:bg-green-600 text-white px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors"
+                        className="bg-gray-950 group-hover:bg-green-600 text-white px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Read Article
                         <ArrowRight
-                          size={16}
-                          className="group-hover:translate-x-1 transition-transform"
+                          size={15}
+                          className="group-hover:translate-x-1 transition-transform shrink-0"
                         />
                       </button>
                     </div>
@@ -323,17 +323,17 @@ const Blog = () => {
                           </p>
 
                           {/* Author & Read More */}
-                          <div className="border-t border-gray-100 pt-5 flex items-center justify-between mt-auto">
-                            <div className="flex items-center gap-2">
+                          <div className="border-t border-gray-100 pt-5 flex items-center justify-between gap-3 mt-auto">
+                            <div className="flex items-center gap-2 min-w-0">
                               <User
                                 size={16}
                                 className="text-green-600 shrink-0"
                               />
-                              <div>
-                                <span className="text-xs font-bold text-gray-800 block leading-tight">
+                              <div className="min-w-0">
+                                <span className="text-xs font-bold text-gray-800 block leading-tight truncate">
                                   {post.author}
                                 </span>
-                                <span className="text-[11px] text-gray-400 font-medium">
+                                <span className="text-[11px] text-gray-400 font-medium block truncate">
                                   {post.authorRole}
                                 </span>
                               </div>
@@ -345,9 +345,10 @@ const Blog = () => {
                                 e.stopPropagation();
                                 setSelectedPost(post);
                               }}
-                              className="text-xs font-bold uppercase tracking-widest text-green-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform"
+                              className="text-xs font-bold uppercase tracking-wider text-green-600 hover:text-green-700 flex items-center gap-1.5 group-hover:translate-x-1 transition-transform whitespace-nowrap shrink-0 cursor-pointer"
                             >
-                              Read Article <ArrowRight size={14} />
+                              Read Article
+                              <ArrowRight size={14} className="shrink-0" />
                             </button>
                           </div>
                         </div>
