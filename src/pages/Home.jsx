@@ -4,11 +4,10 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade, Pagination } from "swiper/modules";
 import { ArrowRight, Leaf, Users, Globe, ShieldCheck } from "lucide-react";
 import CountUp from "react-countup";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { useNavigate } from "react-router-dom";
 import BroshurePDF from "/GlobalPlanet-Company-Profile.pdf";
 
 // Swiper styles
@@ -20,7 +19,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Home = () => {
   const mainRef = useRef(null);
-
   const navigate = useNavigate();
 
   const heroSlides = [
@@ -34,7 +32,7 @@ const Home = () => {
     },
     {
       image:
-        "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?q=80&w=2070",
+        "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?q=75&w=1400&auto=format&fit=crop",
     },
     {
       image:
@@ -188,7 +186,7 @@ const Home = () => {
             className="text-5xl md:text-7xl lg:text-8xl font-black text-white font-heading leading-tight md:leading-[1.05] mb-8 tracking-tight"
           >
             <motion.span variants={fadeInUp} className="block">
-              Bringing India's Agricultural
+              Bringing India's Agricultural{" "}
             </motion.span>
             <motion.span
               variants={fadeInUp}
@@ -217,7 +215,7 @@ const Home = () => {
           >
             <Link
               to="/contact"
-              className="bg-green-600 text-white px-8 py-4 rounded-full font-bold hover:bg-green-500 transition-all flex items-center justify-center gap-3 shadow-[0_0_30px_-5px_rgba(22,163,74,0.4)] hover:shadow-[0_0_40px_-5px_rgba(22,163,74,0.6)] hover:-translate-y-1 w-full sm:w-auto text-lg"
+              className="group bg-green-600 text-white px-8 py-4 rounded-full font-bold hover:bg-green-500 transition-all flex items-center justify-center gap-3 shadow-[0_0_30px_-5px_rgba(22,163,74,0.4)] hover:shadow-[0_0_40px_-5px_rgba(22,163,74,0.6)] hover:-translate-y-1 w-full sm:w-auto text-lg"
             >
               Request a Quotation{" "}
               <ArrowRight
@@ -225,12 +223,14 @@ const Home = () => {
                 className="group-hover:translate-x-1.5 transition-transform duration-300"
               />
             </Link>
-            <Link
-              to={BroshurePDF}
+            <a
+              href={BroshurePDF}
+              target="_blank"
+              rel="noopener noreferrer"
               className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-4 rounded-full font-bold hover:bg-white hover:text-gray-900 transition-all flex items-center justify-center hover:-translate-y-1 w-full sm:w-auto text-lg"
             >
               Download Product Catalogue
-            </Link>
+            </a>
           </motion.div>
         </div>
       </section>
@@ -253,7 +253,7 @@ const Home = () => {
                       <Icon className={`w-8 h-8 ${stat.iconColor}`} />
                     </div>
                     <div className="w-full">
-                      <h2 className="text-5xl font-black mb-2 font-heading tracking-tight text-gray-900">
+                      <p className="text-5xl font-black mb-2 font-heading tracking-tight text-gray-900">
                         <CountUp
                           end={stat.end}
                           duration={3.5}
@@ -261,7 +261,7 @@ const Home = () => {
                           scrollSpyOnce
                         />
                         <span className={stat.iconColor}>{stat.suffix}</span>
-                      </h2>
+                      </p>
                       <h3 className="font-bold text-lg mb-2 tracking-tight text-gray-800">
                         {stat.title}
                       </h3>
@@ -287,9 +287,9 @@ const Home = () => {
             viewport={{ once: true }}
             className="flex flex-col items-center text-center mb-16"
           >
-            <h4 className="text-green-600 font-bold tracking-[0.2em] uppercase mb-4 text-sm">
+            <p className="text-green-600 font-bold tracking-[0.2em] uppercase mb-4 text-sm">
               Our Verticals
-            </h4>
+            </p>
             <h2 className="text-4xl md:text-6xl font-black text-gray-900 font-heading tracking-tight max-w-3xl">
               Premium{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-teal-500">
@@ -308,12 +308,12 @@ const Home = () => {
             {[
               {
                 title: "Rice (Basmati & Non-Basmati)",
-                img: "https://plus.unsplash.com/premium_photo-1723726831918-9a8542e705cb?q=80&w=1089&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                img: "https://plus.unsplash.com/premium_photo-1723726831918-9a8542e705cb?q=75&w=1000&auto=format&fit=crop",
                 span: "md:col-span-2 md:row-span-2",
               },
               {
                 title: "Spices",
-                img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?q=80&w=2070",
+                img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?q=75&w=800&auto=format&fit=crop",
                 span: "md:col-span-1 md:row-span-1",
               },
               {
@@ -325,19 +325,20 @@ const Home = () => {
               <motion.div
                 key={idx}
                 variants={fadeInUp}
-                // 👇 YAHAN ONCLICK ADD KIYA HAI 👇
                 onClick={() => navigate("/products")}
                 className={`${prod.span} relative group overflow-hidden rounded-[2rem] shadow-md hover:shadow-xl transition-shadow duration-300 cursor-pointer`}
               >
                 <img
                   src={prod.img}
                   alt={prod.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-in-out"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-8">
-                  <h4 className="text-2xl font-bold text-white font-heading tracking-wide translate-y-2 group-hover:translate-y-0 opacity-90 group-hover:opacity-100 transition-all duration-300">
+                  <h3 className="text-2xl font-bold text-white font-heading tracking-wide translate-y-2 group-hover:translate-y-0 opacity-90 group-hover:opacity-100 transition-all duration-300">
                     {prod.title}
-                  </h4>
+                  </h3>
                 </div>
               </motion.div>
             ))}
@@ -380,9 +381,11 @@ const Home = () => {
 
           <div className="parallax-container relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-2xl">
             <img
-              src="https://images.unsplash.com/photo-1553413077-190dd305871c?q=80&w=1200&auto=format&fit=crop"
+              src="https://images.unsplash.com/photo-1553413077-190dd305871c?q=75&w=900&auto=format&fit=crop"
               className="parallax-img w-full h-[115%] object-cover absolute top-[-7.5%]"
-              alt="Agriculture Infrastructure"
+              alt="Global Planet Agriculture Export Infrastructure"
+              loading="lazy"
+              decoding="async"
             />
             <div className="absolute inset-0 bg-black/10 transition-colors duration-500 hover:bg-transparent"></div>
             <div className="absolute bottom-8 left-8 right-8 sm:right-auto bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-xl flex items-center gap-5 border border-white/50">
@@ -390,9 +393,9 @@ const Home = () => {
                 <ShieldCheck className="w-8 h-8 text-green-600" />
               </div>
               <div>
-                <h4 className="text-gray-900 font-black text-xl font-heading">
+                <p className="text-gray-900 font-black text-xl font-heading">
                   100% Certified
-                </h4>
+                </p>
                 <p className="text-gray-600 text-sm font-medium">
                   Export Grade Quality
                 </p>
